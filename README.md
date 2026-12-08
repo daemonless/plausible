@@ -17,20 +17,37 @@ Privacy-first web analytics: one lightweight script, no cookies, a dashboard any
 | **Source** | [https://github.com/plausible/analytics](https://github.com/plausible/analytics) |
 | **Website** | [https://plausible.io/](https://plausible.io/) |
 
-## Version Tags
-| Tag | Description | Best For |
-| :--- | :--- | :--- |
-| `latest` | Built from the latest upstream source release, on FreeBSD's Erlang. | Most users — recommended. |
+## Requirements
+Plausible needs **PostgreSQL** and **ClickHouse**. Both are part of the
+compose file; Plausible creates its databases and runs migrations at every
+start. Pick `POSTGRES_PASSWORD` and `CLICKHOUSE_PASSWORD` before the first
+start: the databases are initialised with them.
 
-## Parts
+## Secrets
+`SECRET_KEY_BASE` and `TOTP_VAULT_KEY` are generated into
+`/config/secrets.env` on first start, so there is nothing to prepare. Keep
+`/config` on persistent storage: a new `SECRET_KEY_BASE` signs everyone out
+and a new `TOTP_VAULT_KEY` locks out every 2FA user. To supply your own,
+set them in the environment; the environment always wins.
 
-| Service | Image | Role | |
-|---|---|---|---|
-| **plausible** | `ghcr.io/daemonless/plausible:latest` | The analytics server: dashboard, tracking script, API | [docs](https://github.com/daemonless/plausible) |
-| **postgres** | `ghcr.io/daemonless/postgres:latest` | Sites, users and settings | [docs](https://github.com/daemonless/postgres) |
-| **clickhouse** | `ghcr.io/daemonless/clickhouse:pkg-latest` | The events: every pageview lands here | [docs](https://github.com/daemonless/clickhouse) |
+## First run
+Open `BASE_URL`: an instance without users goes straight to registration,
+and the first account becomes the owner. After that, sign-up is by
+invitation only (`DISABLE_REGISTRATION=invite_only`, the default).
+`BASE_URL` must be the address browsers use: the tracking snippet points
+at it.
+
+## Email
+Without an SMTP server Plausible cannot send verification mail; account
+verification is off unless `ENABLE_EMAIL_VERIFICATION=true`. See the
+[configuration wiki](https://github.com/plausible/community-edition/wiki/configuration)
+for every setting.
+
+## License
+Plausible is licensed under the **AGPL-3.0**.
 
 ## Prerequisites
+
 Before deploying, ensure your host environment is ready. See the [Quick Start Guide](https://daemonless.io/guides/quick-start) for host setup instructions.
 
 ## Deployment
@@ -224,6 +241,22 @@ Save the files above, then run `appjail-director up`.
 
 
 
+### Fjord
+
+Install and manage **Plausible Analytics** on FreeBSD with [fjord](https://fjord.daemonless.io):
+
+```bash
+fjord install plausible
+```
+
+## Parts
+
+| Service | Image | Role | |
+|---|---|---|---|
+| **plausible** | `ghcr.io/daemonless/plausible:latest` | The analytics server: dashboard, tracking script, API | [docs](https://github.com/daemonless/plausible) |
+| **postgres** | `ghcr.io/daemonless/postgres:latest` | Sites, users and settings | [docs](https://github.com/daemonless/postgres) |
+| **clickhouse** | `ghcr.io/daemonless/clickhouse:pkg-latest` | The events: every pageview lands here | [docs](https://github.com/daemonless/clickhouse) |
+
 ## Parameters
 
 ### Environment Variables
@@ -251,35 +284,10 @@ Save the files above, then run `appjail-director up`.
 |------|-------------|
 | `/config` | Secrets, the geolocation database and caches |
 
-## Requirements
-Plausible needs **PostgreSQL** and **ClickHouse**. Both are part of the
-compose file; Plausible creates its databases and runs migrations at every
-start. Pick `POSTGRES_PASSWORD` and `CLICKHOUSE_PASSWORD` before the first
-start: the databases are initialised with them.
-
-## Secrets
-`SECRET_KEY_BASE` and `TOTP_VAULT_KEY` are generated into
-`/config/secrets.env` on first start, so there is nothing to prepare. Keep
-`/config` on persistent storage: a new `SECRET_KEY_BASE` signs everyone out
-and a new `TOTP_VAULT_KEY` locks out every 2FA user. To supply your own,
-set them in the environment; the environment always wins.
-
-## First run
-Open `BASE_URL`: an instance without users goes straight to registration,
-and the first account becomes the owner. After that, sign-up is by
-invitation only (`DISABLE_REGISTRATION=invite_only`, the default).
-`BASE_URL` must be the address browsers use: the tracking snippet points
-at it.
-
-## Email
-Without an SMTP server Plausible cannot send verification mail; account
-verification is off unless `ENABLE_EMAIL_VERIFICATION=true`. See the
-[configuration wiki](https://github.com/plausible/community-edition/wiki/configuration)
-for every setting.
-
-## License
-Plausible is licensed under the **AGPL-3.0**.
-
+## Version Tags
+| Tag | Description | Best For |
+| :--- | :--- | :--- |
+| `latest` | Built from the latest upstream source release, on FreeBSD's Erlang. | Most users — recommended. |
 
 **Architectures:** amd64
 **User:** `bsd` (UID/GID via PUID/PGID, defaults to 1000:1000)
