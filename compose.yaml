@@ -11,8 +11,14 @@ x-daemonless:
   user: "bsd"
   mlock: false
   upstream_binary: false
+  networking:
+    plausible: default
+    "*": private
+  hostnames:
+    postgres: DB_HOST
+    clickhouse: CLICKHOUSE_HOST
   # PostgreSQL and ClickHouse sidecars for the AppJail director bundle; host
-  # networking so Plausible reaches both on the loopback address, as under podman.
+  # networking so Plausible reaches both on the loopback address.
   appjail:
     director:
       options:
@@ -50,6 +56,14 @@ x-daemonless:
         level: primary
       TOTP_VAULT_KEY:
         desc: "Optional. 32 random bytes, base64 (`openssl rand -base64 32`), encrypts 2FA secrets. Generated alongside SECRET_KEY_BASE if unset"
+        optional: true
+      DB_HOST:
+        desc: "Where Plausible finds PostgreSQL (set automatically on private networks; 127.0.0.1 on host networking)"
+        level: advanced
+        optional: true
+      CLICKHOUSE_HOST:
+        desc: "Where Plausible finds ClickHouse (set automatically on private networks; 127.0.0.1 on host networking)"
+        level: advanced
         optional: true
       POSTGRES_PASSWORD:
         desc: "Password for the bundled PostgreSQL (letters and digits only). Set it once, before the first start"
@@ -126,6 +140,8 @@ services:
       - SECRET_KEY_BASE=${SECRET_KEY_BASE:-}
       - TOTP_VAULT_KEY=${TOTP_VAULT_KEY:-}
       # Plausible connects to the postgres and clickhouse below with these.
+      - DB_HOST=${DB_HOST:-127.0.0.1}
+      - CLICKHOUSE_HOST=${CLICKHOUSE_HOST:-127.0.0.1}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-plausible}
       - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD:-plausible}
       # Databases of your own instead:
@@ -140,6 +156,8 @@ services:
 
     volumes:
       - ${CONFIG_LOCATION}:/config
+    ports:
+      - "8000:8000"
 
   postgres:
     image: ghcr.io/daemonless/postgres:latest
