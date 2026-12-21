@@ -154,6 +154,7 @@ LABEL org.opencontainers.image.title="Plausible Analytics" \
       org.opencontainers.image.vendor="daemonless" \
       org.opencontainers.image.authors="daemonless" \
       io.daemonless.category="Monitoring" \
+      io.daemonless.port="8000" \
       io.daemonless.volumes="/config" \
       io.daemonless.arch="${FREEBSD_ARCH}" \
       io.daemonless.upstream-url="${UPSTREAM_URL}" \
@@ -186,6 +187,7 @@ ENV MIX_ENV=ce \
     RELEASE_TMP=/config/tmp
 
 # --- Expose (Injected by Generator) ---
+EXPOSE 8000
 
 # --- Volumes (Injected by Generator) ---
 VOLUME /config

@@ -13,6 +13,7 @@ Privacy-first web analytics: one lightweight script, no cookies, a dashboard any
 
 | | |
 |---|---|
+| **Port** | 8000 |
 | **Registry** | `ghcr.io/daemonless/plausible` |
 | **Source** | [https://github.com/plausible/analytics](https://github.com/plausible/analytics) |
 | **Website** | [https://plausible.io/](https://plausible.io/) |
@@ -102,6 +103,8 @@ services:
       - SECRET_KEY_BASE=${SECRET_KEY_BASE:-}
       - TOTP_VAULT_KEY=${TOTP_VAULT_KEY:-}
       # Plausible connects to the postgres and clickhouse below with these.
+      - DB_HOST=${DB_HOST:-127.0.0.1}
+      - CLICKHOUSE_HOST=${CLICKHOUSE_HOST:-127.0.0.1}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-plausible}
       - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD:-plausible}
       # Databases of your own instead:
@@ -116,6 +119,8 @@ services:
 
     volumes:
       - ${CONFIG_LOCATION}:/config
+    ports:
+      - "8000:8000"
 
   postgres:
     image: ghcr.io/daemonless/postgres:latest
@@ -170,6 +175,8 @@ TZ=UTC
 BASE_URL=http://localhost:8000
 SECRET_KEY_BASE=<SECRET_KEY_BASE>
 TOTP_VAULT_KEY=<TOTP_VAULT_KEY>
+DB_HOST=127.0.0.1
+CLICKHOUSE_HOST=127.0.0.1
 POSTGRES_PASSWORD=plausible
 CLICKHOUSE_PASSWORD=plausible
 DISABLE_REGISTRATION=invite_only
@@ -197,6 +204,8 @@ services:
         - BASE_URL: !ENV '${BASE_URL}'
         - SECRET_KEY_BASE: !ENV '${SECRET_KEY_BASE}'
         - TOTP_VAULT_KEY: !ENV '${TOTP_VAULT_KEY}'
+        - DB_HOST: !ENV '${DB_HOST}'
+        - CLICKHOUSE_HOST: !ENV '${CLICKHOUSE_HOST}'
         - POSTGRES_PASSWORD: !ENV '${POSTGRES_PASSWORD}'
         - CLICKHOUSE_PASSWORD: !ENV '${CLICKHOUSE_PASSWORD}'
         - DISABLE_REGISTRATION: !ENV '${DISABLE_REGISTRATION}'
@@ -240,6 +249,10 @@ OPTION from=ghcr.io/daemonless/plausible:${tag}
 Save the files above, then run `appjail-director up`.
 
 
+> [!WARNING]
+> Exposing ports in AppJail means that your service can be reached from remote hosts. If that is not your intention, do not expose the ports and communicate with the service using the jail's IPv4 address or hostname assigned by the virtual network.
+>
+> To avoid exposing ports, just remove the `expose` option in your `appjail-director.yml` or from your command-line arguments.
 
 ### Fjord
 
@@ -248,6 +261,7 @@ Install and manage **Plausible Analytics** on FreeBSD with [fjord](https://fjord
 ```bash
 fjord install plausible
 ```
+Open `http://<server>:8000` from another machine (the server's own browser can't use a published port).
 
 ## Parts
 
@@ -269,6 +283,8 @@ fjord install plausible
 | `BASE_URL` | `http://localhost:8000` | Full public URL of this instance, e.g. https://plausible.example.com. The tracking script and every link use it |
 | `SECRET_KEY_BASE` | `<SECRET_KEY_BASE>` | Optional. 64+ random bytes, base64 (`openssl rand -base64 48`). Generated into /config/secrets.env on first start if unset |
 | `TOTP_VAULT_KEY` | `<TOTP_VAULT_KEY>` | Optional. 32 random bytes, base64 (`openssl rand -base64 32`), encrypts 2FA secrets. Generated alongside SECRET_KEY_BASE if unset |
+| `DB_HOST` | `127.0.0.1` | Where Plausible finds PostgreSQL (set automatically on private networks; 127.0.0.1 on host networking) |
+| `CLICKHOUSE_HOST` | `127.0.0.1` | Where Plausible finds ClickHouse (set automatically on private networks; 127.0.0.1 on host networking) |
 | `POSTGRES_PASSWORD` | `plausible` | Password for the bundled PostgreSQL (letters and digits only). Set it once, before the first start |
 | `CLICKHOUSE_PASSWORD` | `plausible` | Password for the bundled ClickHouse (letters and digits only). Set it once, before the first start |
 | `DISABLE_REGISTRATION` | `invite_only` | `invite_only` (default): after the first account, new users join by invitation. `true` closes sign-up entirely, `false` opens it to anyone |
@@ -283,6 +299,12 @@ fjord install plausible
 | Path | Description |
 |------|-------------|
 | `/config` | Secrets, the geolocation database and caches |
+
+### Ports
+
+| Port | Protocol | Description |
+|------|----------|-------------|
+| `8000` | TCP | Web UI and the tracking script |
 
 ## Version Tags
 | Tag | Description | Best For |

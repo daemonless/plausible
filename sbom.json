@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-08T10:52:54Z",
+  "generated": "2026-12-21T13:24:03Z",
   "image": "plausible",
   "tags": {
     "latest": {
       "app_version": "3.2.2",
       "arch": "amd64",
-      "generated": "2026-12-08T10:52:13Z",
+      "generated": "2026-12-21T13:23:22Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -252,7 +252,7 @@
               "MPL20"
             ],
             "name": "ca_root_nss",
-            "version": "3.134"
+            "version": "3.135"
           },
           {
             "licenses": [
