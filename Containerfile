@@ -4,7 +4,7 @@
 # Source: Containerfile.j2
 # --------------------------------------------------------------------------
 
-ARG BASE_VERSION=15.1
+ARG BASE_VERSION=15
 ARG NODE_VERSION=24
 
 # Builder: the Elixir release, built from the release tarball the way
@@ -40,11 +40,11 @@ ENV MIX_ENV=ce \
 
 # The release tarball. The API answer can be empty when the runner's IP is
 # rate-limited; the releases/latest redirect carries the tag too.
-RUN <<CMD_EOF
+RUN --mount=type=secret,id=github_token <<CMD_EOF
 set -e
 TAG="${APP_VERSION}"
 if [ "$TAG" = "latest" ]; then
-    TAG=$(fetch -qo - "${UPSTREAM_URL}" | jq -r "${UPSTREAM_JQ}" || true)
+    TAG=$(daemonless fetch --jq "${UPSTREAM_JQ}" "${UPSTREAM_URL}" || true)
     if [ -z "$TAG" ] || [ "$TAG" = "null" ]; then
         TAG=$(fetch -v -o /dev/null https://github.com/plausible/analytics/releases/latest 2>&1 | sed -n 's|.*/releases/tag/\([^ ]*\).*|\1|p' | head -1)
     fi
